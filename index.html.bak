@@ -1,0 +1,394 @@
+     1|<!DOCTYPE html>
+     2|<html lang="zh-CN">
+     3|<head>
+     4|<meta charset="UTF-8">
+     5|<meta name="viewport" content="width=device-width, initial-scale=1.0">
+     6|<title>中国近现代史纲要 · 刷题</title>
+     7|<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+     8|<style>
+     9|:root {
+    10|  --bg: #f8f9fa;
+    11|  --card: #fff;
+    12|  --primary: #1a73e8;
+    13|  --success: #0d904f;
+    14|  --danger: #d93025;
+    15|  --text: #202124;
+    16|  --text2: #5f6368;
+    17|  --border: #e0e0e0;
+    18|  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+    19|  --radius: 12px;
+    20|  --radius-pill: 20px;
+    21|  --hover-bg: #e8f0fe;
+    22|  --correct-bg: #e6f4ea;
+    23|  --wrong-bg: #fce8e6;
+    24|  --letter-bg: #f1f3f4;
+    25|  --chip-bg: #fff;
+    26|}
+    27|[data-theme="dark"] {
+    28|  --bg: #1a1a2e;
+    29|  --card: #16213e;
+    30|  --primary: #5b9cf5;
+    31|  --success: #34a853;
+    32|  --danger: #ea4335;
+    33|  --text: #e8eaed;
+    34|  --text2: #9aa0a6;
+    35|  --border: #30363d;
+    36|  --shadow: 0 1px 3px rgba(0,0,0,.3), 0 1px 2px rgba(0,0,0,.2);
+    37|  --hover-bg: #1e3a5f;
+    38|  --correct-bg: #0d3020;
+    39|  --wrong-bg: #3c1a1a;
+    40|  --letter-bg: #2a2a3e;
+    41|  --chip-bg: #16213e;
+    42|}
+    43|* { margin: 0; padding: 0; box-sizing: border-box; }
+    44|body {
+    45|  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    46|  background: var(--bg); color: var(--text); line-height: 1.6;
+    47|  min-height: 100vh;
+    48|}
+    49|header {
+    50|  background: var(--card); border-bottom: 1px solid var(--border);
+    51|  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
+    52|  position: sticky; top: 0; z-index: 10; box-shadow: var(--shadow);
+    53|}
+    54|header h1 { font-size: 1.1rem; font-weight: 600; }
+    55|header nav { display: flex; gap: 8px; align-items: center; }
+    56|header nav button, .chip, .small-btn, .bank-dropdown-btn {
+    57|  font-family: inherit;
+    58|  padding: 6px 14px; border: 1px solid var(--border); border-radius: var(--radius-pill);
+    59|  background: var(--card); color: var(--text2); cursor: pointer; font-size: .85rem;
+    60|  transition: all .2s;
+    61|}
+    62|header nav button:hover, .chip:hover, .small-btn:hover, .bank-dropdown-btn:hover {
+    63|  background: var(--hover-bg); color: var(--primary); border-color: var(--primary);
+    64|}
+    65|header nav button.active, .chip.active {
+    66|  background: var(--primary); color: #fff; border-color: var(--primary);
+    67|}
+    68|#bank-select {
+    69|  max-width: 160px; padding: 6px 10px;
+    70|}
+    71|.small-btn { padding: 4px 12px; font-size: .82rem; }
+    72|main { max-width: 800px; margin: 0 auto; padding: 24px 16px; }
+    73|.card {
+    74|  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+    75|  padding: 24px; margin-bottom: 16px;
+    76|}
+    77|.mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+    78|.mode-card {
+    79|  padding: 20px; border: 2px solid var(--border); border-radius: var(--radius);
+    80|  cursor: pointer; text-align: center; transition: all .2s;
+    81|}
+    82|.mode-card:hover { border-color: var(--primary); background: var(--hover-bg); }
+    83|.mode-card .icon { font-size: 2rem; margin-bottom: 8px; }
+    84|.mode-card .title { font-weight: 600; margin-bottom: 4px; }
+    85|.mode-card .desc { font-size: .8rem; color: var(--text2); }
+    86|.question-text { font-size: 1.05rem; font-weight: 500; margin-bottom: 20px; line-height: 1.8; }
+    87|.question-meta { display: flex; gap: 12px; margin-bottom: 12px; font-size: .8rem; color: var(--text2); }
+    88|.question-meta span { padding: 2px 8px; border-radius: 10px; background: var(--hover-bg); color: var(--primary); }
+    89|.option-list { display: flex; flex-direction: column; gap: 8px; }
+    90|.option-btn {
+    91|  display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+    92|  border: 2px solid var(--border); border-radius: var(--radius); background: var(--card);
+    93|  cursor: pointer; font-size: .95rem; text-align: left; transition: all .15s;
+    94|}
+    95|.option-btn:hover:not(.disabled) { border-color: var(--primary); background: var(--hover-bg); }
+    96|.option-btn.selected { border-color: var(--primary); background: var(--hover-bg); }
+    97|.option-btn.correct { border-color: var(--success); background: var(--correct-bg); }
+    98|.option-btn.wrong { border-color: var(--danger); background: var(--wrong-bg); }
+    99|.option-btn.disabled { pointer-events: none; opacity: .7; }
+   100|.option-letter {
+   101|  width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center;
+   102|  justify-content: center; font-weight: 600; font-size: .85rem;
+   103|  background: var(--letter-bg); color: var(--text2); flex-shrink: 0;
+   104|}
+   105|.option-btn.selected .option-letter { background: var(--primary); color: #fff; }
+   106|.option-btn.correct .option-letter { background: var(--success); color: #fff; }
+   107|.option-btn.wrong .option-letter { background: var(--danger); color: #fff; }
+   108|.feedback { padding: 12px 16px; border-radius: var(--radius); margin-top: 16px; font-weight: 500; display: none; }
+   109|.feedback.correct-fb { background: var(--correct-bg); color: var(--success); display: block; }
+   110|.feedback.wrong-fb { background: var(--wrong-bg); color: var(--danger); display: block; }
+   111|.action-bar { display: flex; gap: 8px; margin-top: 16px; }
+   112|.btn {
+   113|  padding: 10px 20px; border: 1px solid transparent; border-radius: var(--radius-pill);
+   114|  font-size: .9rem; cursor: pointer; font-weight: 500; transition: all .2s;
+   115|  font-family: inherit;
+   116|}
+   117|.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+   118|.btn-primary:hover { opacity: .9; }
+   119|.btn-outline { background: var(--card); border-color: var(--border); color: var(--text); }
+   120|.btn-outline:hover { border-color: var(--primary); color: var(--primary); background: var(--hover-bg); }
+   121|.btn:disabled { opacity: .4; cursor: not-allowed; }
+   122|.btn-danger { border-color: var(--danger); color: var(--danger); background: var(--card); }
+   123|.btn-danger:hover { background: var(--wrong-bg); }
+   124|.tf-group { display: flex; gap: 12px; }
+   125|.tf-btn {
+   126|  flex: 1; padding: 16px; border: 2px solid var(--border); border-radius: var(--radius);
+   127|  font-size: 1.2rem; font-weight: 600; cursor: pointer; text-align: center;
+   128|  transition: all .2s; background: var(--card);
+   129|}
+   130|.tf-btn:hover:not(.disabled) { border-color: var(--primary); background: var(--hover-bg); }
+   131|.tf-btn.selected { border-color: var(--primary); background: var(--hover-bg); }
+   132|.tf-btn.correct { border-color: var(--success); background: var(--correct-bg); }
+   133|.tf-btn.wrong { border-color: var(--danger); background: var(--wrong-bg); }
+   134|.tf-btn.disabled { pointer-events: none; opacity: .7; }
+   135|.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+   136|.stat-card { text-align: center; padding: 16px; }
+   137|.stat-card .value { font-size: 2rem; font-weight: 700; }
+   138|.stat-card .label { font-size: .8rem; color: var(--text2); margin-top: 4px; }
+   139|.stat-card.single .value { color: var(--primary); }
+   140|.stat-card.tf .value { color: #e37400; }
+   141|.stat-card.multi .value { color: #9334e6; }
+   142|.progress-bar {
+   143|  height: 8px; border-radius: 4px; background: var(--border); margin-top: 8px; overflow: hidden;
+   144|}
+   145|.progress-bar .fill { height: 100%; background: var(--success); border-radius: 4px; transition: width .3s; }
+   146|.wrong-item {
+   147|  padding: 12px; border: 1px solid var(--border); border-radius: var(--radius);
+   148|  margin-bottom: 8px; font-size: .9rem;
+   149|}
+   150|.wrong-item .q { font-weight: 500; margin-bottom: 4px; }
+   151|.wrong-item .info { font-size: .8rem; color: var(--text2); }
+   152|.wrong-item .your { color: var(--danger); }
+   153|.wrong-item .correct-ans { color: var(--success); }
+   154|.review-answer {
+   155|  margin-top: 16px; padding: 14px 16px; background: var(--correct-bg);
+   156|  border-radius: var(--radius); font-weight: 500; color: var(--success);
+   157|}
+   158|.review-answer .ans-label { font-size: .8rem; color: var(--text2); margin-bottom: 4px; }
+   159|.review-answer .ans-value { font-size: 1.1rem; }
+   160|.review-card .option-btn.review-correct {
+   161|  border-color: var(--success); background: var(--correct-bg); cursor: default;
+   162|}
+   163|.review-card .option-btn.review-correct .option-letter { background: var(--success); color: #fff; }
+   164|.review-card .option-btn { cursor: default; }
+   165|.review-card .option-btn:hover { border-color: var(--border); background: var(--card); }
+   166|.review-card .option-btn.review-correct:hover { border-color: var(--success); background: var(--correct-bg); }
+   167|.filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+   168|.empty { text-align: center; padding: 40px; color: var(--text2); }
+   169|.empty .icon { font-size: 3rem; margin-bottom: 12px; }
+   170|.hidden { display: none !important; }
+   171|
+   172|/* Bank selector */
+   173|.bank-actions { display: inline-flex; gap: 4px; }
+   174|
+   175|/* Jump input */
+   176|.jump-group {
+   177|  display: flex; align-items: center; gap: 4px;
+   178|  flex: 1; justify-content: center;
+   179|}
+   180|.jump-input {
+   181|  width: 64px; padding: 5px 6px; border: 1px solid var(--border);
+   182|  border-radius: var(--radius-pill); font-size: .85rem; text-align: center;
+   183|  background: var(--card); color: var(--text); font-family: inherit;
+   184|  -moz-appearance: textfield;
+   185|}
+   186|.jump-input::-webkit-inner-spin-button,
+   187|.jump-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+   188|.jump-input:focus { outline: none; border-color: var(--primary); }
+   189|
+   190|/* Bank dropdown */
+.bank-dropdown { position: relative; display: inline-block; }
+.bank-dropdown-menu {
+  position: absolute; top: 100%; left: 0; margin-top: 4px;
+  min-width: 140px; background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: 0 4px 16px rgba(0,0,0,.12);
+  z-index: 50; overflow: hidden;
+}
+.bank-dropdown-item {
+  display: block; width: 100%; padding: 8px 14px; border: none;
+  background: var(--card); color: var(--text); cursor: pointer;
+  font-size: .85rem; text-align: left; font-family: inherit;
+  transition: background .15s;
+}
+.bank-dropdown-item:hover { background: var(--hover-bg); }
+.bank-dropdown-item.active { color: var(--primary); font-weight: 600; }
+
+/* Import dialog */
+   191|.dialog-overlay {
+   192|  position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100;
+   193|  display: flex; align-items: center; justify-content: center;
+   194|}
+   195|.dialog {
+   196|  background: var(--card); border-radius: var(--radius); padding: 28px;
+   197|  max-width: 480px; width: 90%; box-shadow: 0 8px 30px rgba(0,0,0,.2);
+   198|}
+   199|.dialog h3 { margin-bottom: 16px; }
+   200|.dialog label { display: block; font-size: .85rem; color: var(--text2); margin: 12px 0 4px; }
+   201|.dialog input[type="text"] {
+   202|  width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-pill);
+   203|  font-size: .9rem; background: var(--bg); color: var(--text); font-family: inherit;
+   204|}
+   205|.dialog input[type="file"] { font-size: .9rem; }
+   206|.dialog .status { margin-top: 12px; font-size: .9rem; }
+   207|.dialog .preview { margin-top: 12px; padding: 12px; background: var(--bg); border-radius: var(--radius); font-size: .9rem; }
+   208|</style>
+   209|</head>
+   210|<body>
+   211|<header>
+   212|  <h1 id="header-title">📖 中国近现代史纲要</h1>
+   213|  <nav>
+   214|    <button onclick="toggleTheme()" id="btn-theme" title="切换深色模式" style="font-size:1.1rem;padding:6px 10px;min-width:36px">🌙</button>
+   215|    <div class="bank-dropdown" id="bank-dropdown">
+      <button class="bank-dropdown-btn" onclick="toggleBankDropdown(event)" id="bank-dropdown-btn">
+        <span id="bank-dropdown-label">纲要题库</span> <span style="font-size:.7rem;opacity:.6">▼</span>
+      </button>
+      <div class="bank-dropdown-menu hidden" id="bank-dropdown-menu"></div>
+    </div>
+   216|    <span class="bank-actions">
+   217|      <button class="small-btn" onclick="openImportDialog()" title="导入题库">📥</button>
+   218|      <button class="small-btn" onclick="deleteCurrentBank()" title="删除当前题库">🗑</button>
+   219|    </span>
+   220|    <button onclick="showPage('home')" id="nav-home" class="active">首页</button>
+   221|    <button onclick="showPage('quiz')" id="nav-quiz">刷题</button>
+   222|    <button onclick="showPage('stats')" id="nav-stats">统计</button>
+   223|    <button onclick="showPage('wrong')" id="nav-wrong">错题</button>
+   224|  </nav>
+   225|</header>
+   226|
+   227|<main>
+   228|<!-- HOME -->
+   229|<div id="page-home">
+   230|  <div class="card">
+   231|    <h2 style="margin-bottom:4px">选择刷题模式</h2>
+   232|    <p style="color:var(--text2);font-size:.85rem" id="bank-info">加载中...</p>
+   233|  </div>
+   234|  <div class="mode-grid">
+   235|    <div class="mode-card" onclick="startReview()">
+   236|      <div class="icon">📖</div><div class="title">背题模式</div>
+   237|      <div class="desc">浏览题目+答案，考前集中记忆</div>
+   238|    </div>
+   239|    <div class="mode-card" onclick="startQuiz('random')">
+   240|      <div class="icon">🎲</div><div class="title">随机刷题</div>
+   241|      <div class="desc">题目随机打乱，每次不同顺序</div>
+   242|    </div>
+   243|    <div class="mode-card" onclick="startQuiz('sequential')">
+   244|      <div class="icon">📋</div><div class="title">顺序刷题</div>
+   245|      <div class="desc">按题号顺序逐题练习</div>
+   246|    </div>
+   247|  </div>
+   248|  <div class="card" style="margin-top:12px">
+   249|    <h3 style="margin-bottom:8px">题型筛选</h3>
+   250|    <div class="filter-bar" id="type-filter">
+   251|      <span class="chip active" data-types="all">全部题型</span>
+   252|      <span class="chip" data-types="single">单选题</span>
+   253|      <span class="chip" data-types="truefalse">判断题</span>
+   254|      <span class="chip" data-types="multi">多选题</span>
+   255|    </div>
+   256|  </div>
+   257|</div>
+   258|
+   259|<!-- QUIZ -->
+   260|<div id="page-quiz" class="hidden">
+   261|  <div class="card" id="quiz-card">
+   262|    <div class="question-meta">
+   263|      <span id="q-type-badge"></span><span id="q-progress"></span>
+   264|    </div>
+   265|    <div class="question-text" id="q-text"></div>
+   266|    <div id="q-options"></div>
+   267|    <div class="feedback" id="q-feedback"></div>
+   268|    <div class="action-bar">
+   269|      <button class="btn btn-outline hidden" id="btn-prev" onclick="prevQuestion()">上一题</button>
+   270|      <button class="btn btn-primary" id="btn-submit" onclick="submitAnswer()" disabled>提交答案</button>
+   271|      <button class="btn btn-primary hidden" id="btn-next" onclick="nextQuestion()">下一题 →</button>
+   272|    </div>
+   273|  </div>
+   274|</div>
+   275|
+   276|<!-- REVIEW ACTIVE -->
+   277|<div id="page-review-active" class="hidden">
+   278|  <div class="card review-card">
+   279|    <div class="question-meta">
+   280|      <span id="rv-type-badge"></span><span id="rv-progress"></span>
+   281|    </div>
+   282|    <div class="question-text" id="rv-text"></div>
+   283|    <div id="rv-options"></div>
+   284|    <div class="review-answer" id="rv-answer">
+   285|      <div class="ans-label">✅ 正确答案</div>
+   286|      <div class="ans-value" id="rv-ans-value"></div>
+   287|    </div>
+   288|    <div class="action-bar">
+   289|      <button class="btn btn-outline" id="btn-rv-prev" onclick="prevReview()">上一题</button>
+   290|      <span class="jump-group">
+   291|        <span style="color:var(--text2);font-size:.82rem;white-space:nowrap">第</span>
+   292|        <input type="number" id="rv-jump" class="jump-input" min="1" placeholder="题号" onkeydown="if(event.key==='Enter')jumpReview()">
+   293|        <span style="color:var(--text2);font-size:.82rem;white-space:nowrap">题</span>
+   294|        <button class="btn btn-outline" onclick="jumpReview()" style="padding:6px 12px;font-size:.82rem">跳转</button>
+   295|      </span>
+   296|      <button class="btn btn-primary" id="btn-rv-next" onclick="nextReview()">下一题 →</button>
+   297|    </div>
+   298|    <div class="action-bar" style="margin-top:4px">
+   299|      <button class="btn btn-outline" onclick="showPage('home')" style="width:100%">返回首页</button>
+   300|    </div>
+   301|  </div>
+   302|</div>
+   303|
+   304|<!-- STATS -->
+   305|<div id="page-stats" class="hidden">
+   306|  <div class="card">
+   307|    <h2 style="margin-bottom:12px">📊 刷题统计</h2>
+   308|    <div class="stats-grid">
+   309|      <div class="stat-card single">
+   310|        <div class="value" id="stat-single">0%</div>
+   311|        <div class="label">单选题正确率</div>
+   312|        <div class="progress-bar"><div class="fill" id="bar-single" style="width:0%"></div></div>
+   313|      </div>
+   314|      <div class="stat-card tf">
+   315|        <div class="value" id="stat-tf">0%</div>
+   316|        <div class="label">判断题正确率</div>
+   317|        <div class="progress-bar"><div class="fill" id="bar-tf" style="width:0%"></div></div>
+   318|      </div>
+   319|      <div class="stat-card multi">
+   320|        <div class="value" id="stat-multi">0%</div>
+   321|        <div class="label">多选题正确率</div>
+   322|        <div class="progress-bar"><div class="fill" id="bar-multi" style="width:0%"></div></div>
+   323|      </div>
+   324|    </div>
+   325|    <div style="margin-top:16px;text-align:center">
+   326|      <p style="font-size:1.5rem;font-weight:700" id="stat-total-acc">0%</p>
+   327|      <p style="color:var(--text2);font-size:.85rem">总正确率（<span id="stat-total-done">0</span> / <span id="stat-total-all">0</span>）</p>
+   328|    </div>
+   329|  </div>
+   330|  <div class="card" style="text-align:center">
+   331|    <button class="btn btn-danger" onclick="resetStats()">🗑 重置统计数据</button>
+   332|  </div>
+   333|</div>
+   334|
+   335|<!-- WRONG -->
+   336|<div id="page-wrong" class="hidden">
+   337|  <div class="card">
+   338|    <h2 style="margin-bottom:4px">📝 错题本</h2>
+   339|    <p style="color:var(--text2);font-size:.85rem" id="wrong-count">共 0 道错题</p>
+   340|  </div>
+   341|  <div id="wrong-list"></div>
+   342|  <div class="card hidden" id="wrong-empty" style="text-align:center">
+   343|    <div class="icon" style="font-size:3rem">🎉</div>
+   344|    <p style="color:var(--text2)">还没有错题，继续加油！</p>
+   345|  </div>
+   346|</div>
+   347|
+   348|<!-- IMPORT DIALOG -->
+   349|<div id="import-dialog" class="dialog-overlay hidden">
+   350|  <div class="dialog">
+   351|    <h3>📥 导入题库</h3>
+   352|    <p style="font-size:.85rem;color:var(--text2)">支持 .docx 文件（Word文档），自动解析单选/判断/多选<br><small>⚠️ .doc 格式不支持，请用 Word 另存为 .docx 后再导入</small></p>
+   353|    <label>题库名称</label>
+   354|    <input type="text" id="import-name" placeholder="留空则使用文件名">
+   355|    <label>选择文件</label>
+   356|    <input type="file" id="import-file" accept=".docx" onchange="importBank()">
+   357|    <div class="status" id="import-status"></div>
+   358|    <div class="preview" id="import-preview" style="display:none"></div>
+   359|    <div class="action-bar">
+   360|      <button class="btn btn-outline" onclick="closeImportDialog()">取消</button>
+   361|      <button class="btn btn-primary" id="import-confirm" onclick="confirmImport()" style="display:none">确认导入</button>
+   362|    </div>
+   363|  </div>
+   364|</div>
+   365|</main>
+   366|
+   367|<script src="js/parser.js"></script>
+   368|<script src="js/bank.js"></script>
+   369|<script src="js/app.js"></script>
+   370|</body>
+   371|</html>
+   372|

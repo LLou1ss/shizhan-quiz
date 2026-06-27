@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"></head>
+<body>
+<h2>拖拽 docx 到这里查看 mammoth 输出</h2>
+<div id="drop" style="border:3px dashed #ccc;padding:40px;text-align:center;margin:20px">拖拽 .docx 文件到这里</div>
+<pre id="output" style="background:#f5f5f5;padding:16px;overflow:auto;max-height:80vh;font-size:12px"></pre>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script>
+const drop = document.getElementById('drop');
+const out = document.getElementById('output');
+
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.style.borderColor = '#1a73e8'; });
+drop.addEventListener('dragleave', () => { drop.style.borderColor = '#ccc'; });
+drop.addEventListener('drop', async e => {
+  e.preventDefault();
+  drop.style.borderColor = '#ccc';
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+
+  drop.textContent = '解析中...';
+
+  try {
+    const buf = await file.arrayBuffer();
+    const result = await mammoth.convertToHtml({ arrayBuffer: buf });
+    const html = result.value;
+
+    // Parse with DOMParser
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const body = doc.body;
+
+    // Show first 50 child elements
+    let debug = `文件名: ${file.name}\n`;
+    debug += `总子元素: ${body.children.length}\n`;
+    debug += `mammoth warnings: ${JSON.stringify(result.messages)}\n\n`;
+    debug += '=== 前 30 个元素 ===\n';
+
+    let count = 0;
+    for (const el of body.children) {
+      if (count >= 30) break;
+      const tag = el.tagName;
+      const text = el.textContent.trim().substring(0, 120);
+      debug += `[${count}] <${tag}> ${text}\n`;
+      count++;
+    }
+
+    // Also show full raw HTML excerpt
+    debug += '\n\n=== 完整 HTML (前 5000 字符) ===\n';
+    debug += html.substring(0, 5000);
+
+    out.textContent = debug;
+  } catch(err) {
+    out.textContent = 'ERROR: ' + err.message + '\n' + err.stack;
+  }
+});
+</script>
+</body></html>
